@@ -23,7 +23,7 @@ class YsePartitionedReflistBelowFormatter extends EntityReferenceRevisionsEntity
 		$offset = null;
 
 		foreach ($items->referencedEntities() as $idx => $para) {
-			if ($para->getType() == 'partition') {
+			if ($para->bundle() == 'partition') {
 				$offset = $idx + 1;
 				break;
 			}

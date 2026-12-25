@@ -24,7 +24,7 @@ class YsePartitionedReflistAboveFormatter extends EntityReferenceRevisionsEntity
 		$length = null;
 
 		foreach ($items->referencedEntities() as $idx => $para) {
-			if ($para->getType() == 'partition') {
+			if ($para->bundle() == 'partition') {
 				$length = $idx;
 				break;
 			}
