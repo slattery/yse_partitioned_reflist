@@ -1,10 +1,9 @@
----
-core_version_requirement: '^8.7.7 || ^9 || ^10'
-dependencies:
-  - drupal:help
-  - twig_tweak:twig_tweak
-description: 'Support partitioning for reflists.'
 name: 'YSE Partitioned Reflist'
-package: 'YSE Contrib'
 type: module
-version: v1.0.1
+description: 'Splits a list of paragraphs in two, so each part can be shown in a different place on the page.'
+package: 'YSE Contrib'
+version: v3.0.0
+core_version_requirement: ^11.5
+dependencies:
+  - paragraphs:paragraphs
+  - twig_tweak:twig_tweak
