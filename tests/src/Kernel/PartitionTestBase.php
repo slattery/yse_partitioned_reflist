@@ -143,7 +143,7 @@ abstract class PartitionTestBase extends KernelTestBase {
     $shown = [];
     foreach ($this->xpath('//div[contains(@class, "paragraph--type--")]') as $element) {
       $partition = str_contains((string) $element['class'], 'paragraph--type--partition');
-      $shown[] = $partition ? '|' : trim(strip_tags((string) $element->asXML()));
+      $shown[] = $partition ? '|' : trim(strip_tags((string) $element->asXML()), " \n\r\t");
     }
     return $shown;
   }
