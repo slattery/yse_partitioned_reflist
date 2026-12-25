@@ -1,0 +1,18 @@
+---
+label: 'Splitting a list of paragraphs'
+top_level: true
+---
+<h2>{% trans %}Goal{% endtrans %}</h2>
+<p>{% trans %}Show the first part of a list of paragraphs in one place on a page, and the rest in another. Editors choose where the list splits by adding a <em>Partition</em> paragraph.{% endtrans %}</p>
+<h2>{% trans %}Setting up the field{% endtrans %}</h2>
+<ol>
+  <li>{% trans %}Edit the paragraphs field of the content type, and allow the <em>Partition</em> paragraph type.{% endtrans %}</li>
+  <li>{% trans %}In the theme's template for the content type, show the field twice: once with the format <code>yse_partitioned_reflist_above</code> and once with <code>yse_partitioned_reflist_below</code>. The module's README has an example.{% endtrans %}</li>
+</ol>
+<h2>{% trans %}Splitting the list on a page{% endtrans %}</h2>
+<ol>
+  <li>{% trans %}Edit the page and add a <em>Partition</em> paragraph to the list.{% endtrans %}</li>
+  <li>{% trans %}Drag it to the place where the list should split, and save the page.{% endtrans %}</li>
+</ol>
+<p>{% trans %}Without a partition, the whole list is shown in the lower part. Use only one partition: the list splits at the first, and any others are shown as empty paragraphs in the lower part.{% endtrans %}</p>
+<p>{% trans %}An unpublished partition still splits the list. To stop splitting it, remove the partition.{% endtrans %}</p>
