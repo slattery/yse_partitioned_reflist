@@ -1,25 +1,96 @@
 # YSE Partitioned Reflist
 
-Support for spliting reflist to render in different places on the same page render.  V1 only does simple single split, and uses a dedicated 'partition' paragraph as the signal and breakpoint.  It should only be available for entity_reference_revisions.
+## Introduction
 
-This provides a non-content partition paragraph type for editors to add to any ref list, and field formatters to assign to a twig_tweak drupal_field() call.
+This module splits a list of paragraphs in two, so each part can be shown in a
+different place on the same page, such as above and below the fold. Editors
+choose where the list splits by adding a *Partition* paragraph to it.
 
-## Use
+It provides:
 
-paragraphs.paragraphs_type.partition.yml can be found in config/optional
-The partition paragraphs type would need to be added to the entity options config for use in an entity reference field.
-In the twig for an above or below the fold display, use drupal_field() with args for the parent node id and the entity reference field name, and the above or below formatter id.
+- A paragraph type, *Partition*. It has no content and only marks the split.
+- Two field formatters: *Rendered above list partition*
+  (`yse_partitioned_reflist_above`) and *Rendered below list partition*
+  (`yse_partitioned_reflist_below`).
 
-We use two formatters 'yse_partitioned_reflist_above' and 'yse_partitioned_reflist_below'.   Configuration may be used in the future.
+## Requirements
 
-ex: {{ drupal_field('field_reorderable_feature_bundle', 'node', 1, {label: 'hidden', type: 'yse_partitioned_reflist_above'}) }}
+- Drupal 11.5 or later
+- PHP 8.3 or later
+- [Paragraphs](https://www.drupal.org/project/paragraphs) 1.23 or later
+- [Twig Tweak](https://www.drupal.org/project/twig_tweak) 3.4 or later
 
-## Reliance on twig tweak
+Sites on Drupal 10 should stay on version 1.0.1.
 
-For now, we use the 'drupal_field()' call from twig_tweak.  This allows us to call separate FieldFormatters to process EntityReference[Revisions]FieldItemList fields.
+## Installation
 
-## Redundant processing
+Install as you would any custom Drupal module. If this repository is listed in
+your project's `composer.json`:
 
-Processing a reflist is frustating, the parent of the entities within is the Node, the _referringItem is the field itself, but it is not possible to or access attributes to the field from the list.  Lack of easy access to node and field render arrays at the list level, and lack of straightforward functions to add attributes into a reflist that can be accessed down the twig chain, makes it hard to use a single preprocess hook unless it is a the root level.  Any values there which are not site settings would be 'noise' to every object in the system.
+```bash
+composer require slattery/yse_partitioned_reflist:^3.0
+drush pm:install yse_partitioned_reflist
+```
 
-We may decide later to control this better with a new FieldType, or other means, but for now we accept that the discovery loop will happen twice.
+Uninstalling the module keeps the *Partition* paragraph type.
+
+### Updating from version 1
+
+Check pages that have unpublished or deleted paragraphs in a split list. Those
+paragraphs used to move the split, so visitors missed paragraphs in the lower
+part, or saw some in the upper part that belong below. The list now always
+splits at the partition.
+
+## Configuration
+
+1. Edit the paragraphs field of the content type, and allow the *Partition*
+   paragraph type.
+2. In the theme's template for the content type, show the field once with each
+   formatter:
+
+```twig
+{{ node.field_example|view({
+  label: 'hidden',
+  type: 'yse_partitioned_reflist_above',
+}) }}
+
+{# Other content. #}
+
+{{ node.field_example|view({
+  label: 'hidden',
+  type: 'yse_partitioned_reflist_below',
+}) }}
+```
+
+To use a view mode other than the default for the paragraphs, add
+`settings: {view_mode: 'teaser'}`.
+
+Twig Tweak's `drupal_field()` works too, and existing templates that use it do
+not need to change. It always loads the current version of the page, so previews
+and older revisions show the wrong list:
+
+```twig
+{{ drupal_field('field_example', 'node', node.id, {
+  label: 'hidden',
+  type: 'yse_partitioned_reflist_above',
+}) }}
+```
+
+How a list splits:
+
+| List | Upper part | Lower part |
+|---|---|---|
+| One partition | Paragraphs before it | Paragraphs after it |
+| No partition | Nothing | All paragraphs |
+| Several partitions | Paragraphs before the first | All after the first |
+
+- With several partitions, the others are shown as empty paragraphs in the
+  lower part.
+- An unpublished partition still splits the list.
+
+With the core Help module installed, see also
+`/admin/help/topic/yse_partitioned_reflist.split_list`.
+
+## Maintainers
+
+- [slattery](https://github.com/slattery)
